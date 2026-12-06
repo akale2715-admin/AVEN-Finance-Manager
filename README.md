@@ -1,13 +1,13 @@
 # AVEN Finance Manager
 
-A standalone founders-only finance workspace for AVEN.
+A private, role-based finance and order-management workspace for AVEN founders and authorised finance employees.
 
 ## Approved sign-in accounts
 
 - Atharva: `atharvakale.co@gmail.com`
 - Siddhi: `siddhitijare77@gmail.com`
 
-Only these two email addresses are allow-listed in the frontend and in the database Row Level Security policies. Other people are contacts only and do not get accounts.
+These two addresses are founders with full access. Additional finance employees must be explicitly authorised by a founder using Team access and receive read-only permissions enforced by database Row Level Security.
 
 ## Technology
 
@@ -16,7 +16,7 @@ Only these two email addresses are allow-listed in the frontend and in the datab
 - Supabase Postgres + Row Level Security: shared financial records
 - GitHub Pages: static website hosting
 
-The website does not need a server-side build step.
+The website does not need a server-side build step. Finance employees are granted read-only access after the finance-team SQL migration is installed.
 
 ## GitHub Pages deployment
 
