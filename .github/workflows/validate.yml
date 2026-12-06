@@ -83,6 +83,11 @@ jobs:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d aven_test -v ON_ERROR_STOP=1 -f supabase-finance-team-access.sql
 
+      - name: Grant Supabase-like table privileges to the test role
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d aven_test -v ON_ERROR_STOP=1 -c "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;"
+
       - name: Verify founder and Samuel permissions plus order ledger triggers
         env:
           PGPASSWORD: postgres
