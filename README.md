@@ -57,3 +57,21 @@ The existing tables are `fm_contacts` and `fm_entries`. The SQL file `supabase-s
 ## Scope
 
 This is a practical shared finance ledger, not audited accounting software or a bank feed. Verify balances against invoices, receipts, bank statements and lender confirmations. Back up/export records regularly.
+
+## Order management upgrade (added 6 Dec 2026)
+
+The order module requires the additional SQL migration in `supabase-orders-upgrade.sql`.
+Run that file ONCE in the existing Supabase project SQL Editor. It creates:
+- Orders and line items
+- Customer receipts, supplier payments and order expenses
+- Founder-only Row Level Security policies
+- Automatic posting of order invoices, supplier bills and payments into the existing `fm_entries` ledger
+
+Do not rerun `supabase-setup.sql` against an existing database. It contains legacy opening-balance seed rows. The upgrade file does not seed or overwrite any old financial records.
+
+## Current limitations
+
+- This is an operational order and cash ledger, not audited double-entry accounting software.
+- Dashboard cash is net cash movement recorded in AVEN, not a live bank balance.
+- Customer payments are entered after receipt; no live UPI/payment-gateway checkout is connected yet. Gateway activation requires AVEN's verified merchant account and private credentials configured server-side. Never paste those credentials into GitHub or ChatGPT.
+- Verify all balances against bank statements, invoices, supplier confirmations and receipts.
