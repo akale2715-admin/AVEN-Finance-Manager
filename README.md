@@ -69,6 +69,10 @@ In the existing Supabase SQL Editor, run the order migration first and the finan
 
 Do not rerun `supabase-setup.sql` against an existing database. It contains legacy opening-balance seed rows. The migrations do not seed or overwrite existing financial records. Add Samuel through the founder-only Team access screen using his actual work email; the app's name field defaults to Samuel.
 
+## Go-live validation
+
+Follow [`GO-LIVE-CHECKLIST.md`](./GO-LIVE-CHECKLIST.md) to activate the migrations and verify founder and Samuel permissions before using the system for live records.
+
 ## Current limitations
 
 - This is an operational order and cash ledger, not audited double-entry accounting software.
