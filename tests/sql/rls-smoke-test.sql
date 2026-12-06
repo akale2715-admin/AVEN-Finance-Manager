@@ -37,13 +37,16 @@ BEGIN
   SELECT count(*) INTO n FROM public.fm_entries WHERE reference='CI-AVEN-001';
   IF n <> 0 THEN RAISE EXCEPTION 'Enquiry order must not post ledger entries'; END IF;
 
+  INSERT INTO public.fm_order_items(order_id,description,quantity,unit_price,unit_cost)
+  VALUES(order_id,'CI T-shirt',1,100,40);
+
   UPDATE public.fm_orders SET status='confirmed' WHERE id=order_id;
   SELECT count(*) INTO n FROM public.fm_entries WHERE reference='CI-AVEN-001';
   IF n <> 2 THEN RAISE EXCEPTION 'Confirmed order should post exactly two ledger entries; found %',n; END IF;
 
   INSERT INTO public.fm_order_payments(order_id,payment_type,amount,payment_date,method,created_by)
   VALUES(order_id,'customer_receipt',25,current_date,'UPI',founder_id);
-  SELECT count(*) INTO n FROM public.fm_entries WHERE entry_type='company_receipt' AND reference LIKE '%CI-AVEN-001%';
+  SELECT count(*) INTO n FROM public.fm_entries WHERE entry_type='company_receipt' AND label='Customer payment · CI-AVEN-001';
   IF n <> 1 THEN RAISE EXCEPTION 'Customer receipt should post one ledger entry'; END IF;
 
   INSERT INTO public.fm_order_payments(order_id,payment_type,amount,payment_date,method,created_by)
@@ -76,11 +79,17 @@ BEGIN
   SELECT count(*) INTO n FROM public.fm_contacts WHERE name='CI Customer';
   IF n <> 1 THEN RAISE EXCEPTION 'Samuel must be able to read contacts'; END IF;
 
-  SELECT count(*) INTO n FROM public.fm_entries WHERE reference='CI-AVEN-001';
-  IF n <> 3 THEN RAISE EXCEPTION 'Samuel must be able to read the posted ledger'; END IF;
+  SELECT count(*) INTO n FROM public.fm_entries WHERE reference='CI-AVEN-001' OR label LIKE '%CI-AVEN-001%';
+  IF n <> 4 THEN RAISE EXCEPTION 'Samuel must be able to read the posted ledger'; END IF;
 
   SELECT count(*) INTO n FROM public.fm_orders WHERE order_no='CI-AVEN-001';
   IF n <> 1 THEN RAISE EXCEPTION 'Samuel must be able to read orders'; END IF;
+
+  SELECT count(*) INTO n FROM public.fm_order_items i JOIN public.fm_orders o ON o.id=i.order_id WHERE o.order_no='CI-AVEN-001';
+  IF n <> 1 THEN RAISE EXCEPTION 'Samuel must be able to read order items'; END IF;
+
+  SELECT count(*) INTO n FROM public.fm_order_payments p JOIN public.fm_orders o ON o.id=p.order_id WHERE o.order_no='CI-AVEN-001';
+  IF n <> 2 THEN RAISE EXCEPTION 'Samuel must be able to read order payment history'; END IF;
 
   BEGIN
     INSERT INTO public.fm_contacts(name,kind) VALUES('CI Employee Write Attempt','Person');
