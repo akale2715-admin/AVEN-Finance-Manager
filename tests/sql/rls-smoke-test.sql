@@ -54,6 +54,23 @@ BEGIN
 
   BEGIN
     INSERT INTO public.fm_order_payments(order_id,payment_type,amount,payment_date,method,created_by)
+    VALUES(order_id,'supplier_payment',35,current_date,'Bank transfer',founder_id);
+    RAISE EXCEPTION 'Supplier overpayment was unexpectedly accepted';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'Supplier overpayment was unexpectedly accepted' THEN RAISE; END IF;
+    IF SQLERRM NOT LIKE 'Supplier payment exceeds%' THEN RAISE; END IF;
+  END;
+
+  BEGIN
+    UPDATE public.fm_orders SET status='cancelled' WHERE id=order_id;
+    RAISE EXCEPTION 'Confirmed order cancellation was unexpectedly accepted';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'Confirmed order cancellation was unexpectedly accepted' THEN RAISE; END IF;
+    IF SQLERRM NOT LIKE 'A confirmed order cannot be cancelled directly%' THEN RAISE; END IF;
+  END;
+
+  BEGIN
+    INSERT INTO public.fm_order_payments(order_id,payment_type,amount,payment_date,method,created_by)
     VALUES(order_id,'customer_receipt',80,current_date,'UPI',founder_id);
     RAISE EXCEPTION 'Customer overpayment was unexpectedly accepted';
   EXCEPTION WHEN OTHERS THEN
@@ -112,6 +129,31 @@ BEGIN
   UPDATE public.fm_orders SET status='delivered' WHERE id=order_id;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 0 THEN RAISE EXCEPTION 'Employee order update was unexpectedly accepted'; END IF;
-END $$;
+END $;
+
+RESET ROLE;
+
+-- Verify Siddhi also receives full founder write access.
+SET request.jwt.claims = '{"email":"siddhitijare77@gmail.com"}';
+SET ROLE authenticated;
+INSERT INTO public.fm_contacts(name,kind) VALUES('CI Siddhi Founder Write','Person');
+
+RESET ROLE;
+
+-- Revoke Samuel and verify that his finance-data read access is removed.
+SET request.jwt.claims = '{"email":"atharvakale.co@gmail.com"}';
+SET ROLE authenticated;
+UPDATE public.fm_staff_access SET active=false,updated_at=now()
+WHERE email='samuel@example.test';
+
+RESET ROLE;
+SET request.jwt.claims = '{"email":"samuel@example.test"}';
+SET ROLE authenticated;
+DO $
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM public.fm_entries;
+  IF n <> 0 THEN RAISE EXCEPTION 'Revoked employee can still read financial entries'; END IF;
+END $;
 
 RESET ROLE;
