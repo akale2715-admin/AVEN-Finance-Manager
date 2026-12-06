@@ -37,19 +37,8 @@ drop policy if exists "AVEN founders manage entries" on public.fm_entries;
 create policy "AVEN founders manage entries" on public.fm_entries for all to authenticated
 using (lower(coalesce(auth.jwt()->>'email','')) in ('atharvakale.co@gmail.com','siddhitijare77@gmail.com'))
 with check (lower(coalesce(auth.jwt()->>'email','')) in ('atharvakale.co@gmail.com','siddhitijare77@gmail.com'));
--- Opening liabilities from the existing repayment list. Idempotent via fixed reference values.
-insert into public.fm_contacts(name,kind) values
- ('Santosh','Person'),('Grunesh Bhai','Person'),('Om','Person'),('Shashank','Person'),
- ('Sumit (Box Office)','Person'),('Mukund Gupta','Person'),('Salesh','Person'),('Kapil','Person')
-on conflict do nothing;
-insert into public.fm_entries(label,entry_type,contact_id,amount,cash_direction,balance_type,balance_direction,entry_date,reference,notes)
-select 'Opening outstanding payable','opening_due',c.id,v.amount,'none','payable','increase',current_date,'AVEN-OPENING-2026-12-'||v.ref,'Initial outstanding amount transferred from AVEN repayment list'
-from (values
- ('Santosh',6000::numeric,'01'),('Grunesh Bhai',2000::numeric,'02'),('Om',1000::numeric,'03'),('Shashank',1000::numeric,'04'),
- ('Sumit (Box Office)',350::numeric,'05'),('Mukund Gupta',1200::numeric,'06'),('Salesh',1400::numeric,'07'),('Kapil',3000::numeric,'08')
-) as v(name,amount,ref)
-join public.fm_contacts c on c.name=v.name
-where not exists (select 1 from public.fm_entries e where e.reference='AVEN-OPENING-2026-12-'||v.ref);
+-- No opening balances are seeded automatically.
+-- Enter only verified current receivables/payables in the app to avoid stale liabilities.
 
 -- Enable realtime updates for the shared founders' workspace.
 do $$ begin
