@@ -62,6 +62,9 @@ with check (exists(select 1 from public.fm_orders o where o.id=order_id and lowe
 create or replace function public.fm_post_new_order_to_ledger()
 returns trigger language plpgsql security definer set search_path=public as $$
 begin
+  if tg_op='UPDATE' and old.status in ('confirmed','production','quality_check','dispatched','delivered') and new.status='cancelled' then
+    raise exception 'A confirmed order cannot be cancelled directly. Record an approved financial adjustment first.';
+  end if;
   -- Enquiry and quotation records are not yet recognised sales or supplier commitments.
   if new.status in ('confirmed','production','quality_check','dispatched','delivered') then
     if new.customer_id is not null and new.total_amount > 0
