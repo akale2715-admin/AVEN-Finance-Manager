@@ -13,6 +13,18 @@ In the existing project's SQL Editor, run these files in order:
 
 The migrations add order tracking, order-to-ledger posting, payment limits, and finance-employee read-only access. They have been committed to GitHub but have not been executed against the live Supabase database by the repository maintainer.
 
+The current `supabase-setup.sql` no longer seeds old liabilities. However, if an earlier version of that setup was run on the live project, inspect for legacy opening-balance rows before trusting dashboard totals. The old seed used references beginning with `AVEN-OPENING-2026-12-`. Review them against current balances and later payments; do not delete or reverse them blindly.
+
+```sql
+select e.reference, e.label, c.name as contact, e.amount, e.entry_type,
+       e.balance_type, e.balance_direction, e.entry_date
+from public.fm_entries e
+left join public.fm_contacts c on c.id = e.contact_id
+where e.reference like 'AVEN-OPENING-2026-12-%'
+order by e.reference;
+```
+
+
 ## 2. Founder access
 
 Sign in separately with each founder account:
