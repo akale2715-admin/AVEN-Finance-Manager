@@ -91,6 +91,7 @@ async function createOrder(){
 async function recordOrderPayment(){
  const order_id=$('pOrder').value,amount=Number($('pAmount').value);
  if(!order_id||!Number.isFinite(amount)||amount<=0){alert('Select an order and enter a valid payment amount.');return}
+ const ord=orders.find(o=>o.id===order_id);const prior=orderPayments.filter(p=>p.order_id===order_id);if(!ord){alert('Order not found. Refresh and try again.');return}const received=prior.filter(p=>p.payment_type==='customer_receipt').reduce((s,p)=>s+Number(p.amount),0),supplierPaid=prior.filter(p=>p.payment_type==='supplier_payment').reduce((s,p)=>s+Number(p.amount),0);if($('pType').value==='customer_receipt'&&amount>Number(ord.total_amount)-received+0.001){alert('This payment is greater than the remaining customer balance.');return}if($('pType').value==='supplier_payment'&&amount>Number(ord.supplier_cost)-supplierPaid+0.001){alert('This payment is greater than the remaining supplier balance.');return}
  const {data:user}=await sb.auth.getUser();
  const {error}=await sb.from('fm_order_payments').insert({order_id,payment_type:$('pType').value,amount,payment_date:$('pDate').value||today,method:$('pMethod').value,reference:$('pReference').value.trim()||null,notes:$('pNotes').value.trim()||null,created_by:user.user.id});
  if(error){alert(error.message);return}
