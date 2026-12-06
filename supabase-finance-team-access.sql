@@ -64,4 +64,15 @@ create policy "Finance team read order payments" on public.fm_order_payments
 for select to authenticated
 using (public.fm_is_aven_founder() or public.fm_is_active_finance_staff());
 
+-- Table grants let authenticated users reach these tables; RLS remains the permission boundary.
+-- Employees receive SELECT policies only, while founders retain their existing ALL policies.
+grant select, insert, update, delete on
+  public.fm_staff_access,
+  public.fm_contacts,
+  public.fm_entries,
+  public.fm_orders,
+  public.fm_order_items,
+  public.fm_order_payments
+to authenticated;
+
 -- Existing founder-only ALL policies remain in force. This migration adds SELECT only.
