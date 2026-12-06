@@ -3,12 +3,14 @@
 
 create table if not exists public.fm_staff_access (
   email text primary key,
+  staff_name text not null default 'Finance employee',
   role text not null default 'finance_viewer' check (role in ('finance_viewer')),
   active boolean not null default true,
   added_by uuid references auth.users(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
-);
+ );
+alter table public.fm_staff_access add column if not exists staff_name text not null default 'Finance employee';
 alter table public.fm_staff_access enable row level security;
 
 create or replace function public.fm_is_aven_founder()
