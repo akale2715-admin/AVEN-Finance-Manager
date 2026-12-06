@@ -1,6 +1,6 @@
 # AVEN Finance Manager
 
-A private, role-based finance and order-management workspace for AVEN founders and authorised finance employees.
+An authenticated, role-based finance and order-management workspace for AVEN founders and authorised finance employees. The source repository is public; financial records remain protected by Supabase authentication and Row Level Security.
 
 ## Approved sign-in accounts
 
@@ -44,7 +44,7 @@ The OTP is sent to the address entered for that sign-in attempt; Atharva receive
 The existing Supabase project is `aven-repayment-manager`:
 - Project URL: `https://ifgmyqakaxjlqjdorrrs.supabase.co`
 
-The existing tables are `fm_contacts` and `fm_entries`. The SQL file `supabase-setup.sql` documents the original schema and founder-only RLS policies. Do not rerun the opening-balance seed against a live database without checking the existing rows first. Do not create a new Supabase project or delete existing data.
+The existing tables are `fm_contacts` and `fm_entries`. The SQL file `supabase-setup.sql` documents the original schema and founder-only RLS policies. The current file does not seed opening balances. Do not rerun schema setup against an existing database. Do not create a new Supabase project or delete existing data.
 
 ## Security
 
@@ -60,14 +60,14 @@ This is a practical shared finance ledger, not audited accounting software or a 
 
 ## Order management upgrade (added 6 Dec 2026)
 
-The order module requires the additional SQL migration in `supabase-orders-upgrade.sql`.
-Run that file ONCE in the existing Supabase project SQL Editor. It creates:
+The order module requires `supabase-orders-upgrade.sql`; the employee read-only role requires `supabase-finance-team-access.sql`.
+In the existing Supabase SQL Editor, run the order migration first and the finance-team migration second. Do not run the original setup file again against an existing project. The migrations create:
 - Orders and line items
 - Customer receipts, supplier payments and order expenses
-- Founder-only Row Level Security policies
+- Founder write policies and finance-employee read-only policies
 - Automatic posting of order invoices, supplier bills and payments into the existing `fm_entries` ledger
 
-Do not rerun `supabase-setup.sql` against an existing database. It contains legacy opening-balance seed rows. The upgrade file does not seed or overwrite any old financial records.
+Do not rerun `supabase-setup.sql` against an existing database. It contains legacy opening-balance seed rows. The migrations do not seed or overwrite existing financial records. Add Samuel through the founder-only Team access screen using his actual work email; the app's name field defaults to Samuel.
 
 ## Current limitations
 
