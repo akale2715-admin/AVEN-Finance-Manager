@@ -103,3 +103,30 @@ exception when duplicate_object then null; when undefined_object then null; end 
 do $$ begin
  alter publication supabase_realtime add table public.fm_order_payments;
 exception when duplicate_object then null; when undefined_object then null; end $$;
+
+-- Enforce order payment limits in the database as well as in the interface.
+-- Locking the order row serializes simultaneous payment submissions.
+create or replace function public.fm_post_order_payment_to_ledger()
+returns trigger language plpgsql security definer set search_path=public as $$
+declare o public.fm_orders%rowtype; cid uuid; k text; lbl text; cash text; bt text; bd text;
+  already_paid numeric(14,2);
+begin
+  select * into o from public.fm_orders where id=new.order_id for update;
+  if not found then raise exception 'Order not found'; end if;
+  if new.payment_type='customer_receipt' then
+    select coalesce(sum(amount),0) into already_paid from public.fm_order_payments
+      where order_id=new.order_id and payment_type='customer_receipt' and id<>new.id;
+    if already_paid + new.amount > o.total_amount then raise exception 'Customer receipt exceeds the remaining order balance'; end if;
+    cid:=o.customer_id; k:='company_receipt'; lbl:='Customer payment · '||o.order_no; cash:='in'; bt:='receivable'; bd:='decrease';
+  elsif new.payment_type='supplier_payment' then
+    select coalesce(sum(amount),0) into already_paid from public.fm_order_payments
+      where order_id=new.order_id and payment_type='supplier_payment' and id<>new.id;
+    if already_paid + new.amount > o.supplier_cost then raise exception 'Supplier payment exceeds the remaining supplier balance'; end if;
+    cid:=o.supplier_id; k:='supplier_pay'; lbl:='Supplier payment · '||o.order_no; cash:='out'; bt:='payable'; bd:='decrease';
+  else
+    cid:=null; k:='expense'; lbl:='Order expense · '||o.order_no; cash:='out'; bt:='none'; bd:='none';
+  end if;
+  insert into public.fm_entries(label,entry_type,contact_id,amount,cash_direction,balance_type,balance_direction,entry_date,reference,notes,created_by)
+  values(lbl,k,cid,new.amount,cash,bt,bd,new.payment_date,coalesce(new.reference,'')||' / '||new.id::text,coalesce(new.notes,'')||' · Method: '||new.method,new.created_by);
+  return new;
+end; $$;
