@@ -32,6 +32,7 @@ Confirm both can:
 A founder must enter Samuel's actual work email in **Team access**. The employee name field defaults to Samuel.
 
 Confirm:
+- Supabase Email OTP sign-in is enabled and Auth allows new users, or Samuel's Auth user is pre-created by a founder.
 - Samuel can receive and verify the email OTP.
 - His role label reads **Samuel · Read only**.
 - He can view financial overview, transactions, contacts, orders and order payment history.
