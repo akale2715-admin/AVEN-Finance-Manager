@@ -62,18 +62,24 @@ with check (exists(select 1 from public.fm_orders o where o.id=order_id and lowe
 create or replace function public.fm_post_new_order_to_ledger()
 returns trigger language plpgsql security definer set search_path=public as $$
 begin
-  if new.customer_id is not null and new.total_amount > 0 then
-    insert into public.fm_entries(label,entry_type,contact_id,amount,cash_direction,balance_type,balance_direction,entry_date,due_date,reference,notes,created_by)
-    values ('Order invoice · '||new.order_no,'company_invoice',new.customer_id,new.total_amount,'none','receivable','increase',new.order_date,new.delivery_date,new.order_no,'Auto-posted from order management',new.created_by);
-  end if;
-  if new.supplier_id is not null and new.supplier_cost > 0 then
-    insert into public.fm_entries(label,entry_type,contact_id,amount,cash_direction,balance_type,balance_direction,entry_date,due_date,reference,notes,created_by)
-    values ('Supplier cost · '||new.order_no,'supplier_bill',new.supplier_id,new.supplier_cost,'none','payable','increase',new.order_date,new.delivery_date,new.order_no,'Auto-posted from order management',new.created_by);
+  -- Enquiry and quotation records are not yet recognised sales or supplier commitments.
+  if new.status in ('confirmed','production','quality_check','dispatched','delivered') then
+    if new.customer_id is not null and new.total_amount > 0
+       and not exists (select 1 from public.fm_entries e where e.entry_type='company_invoice' and e.reference=new.order_no) then
+      insert into public.fm_entries(label,entry_type,contact_id,amount,cash_direction,balance_type,balance_direction,entry_date,due_date,reference,notes,created_by)
+      values ('Order invoice · '||new.order_no,'company_invoice',new.customer_id,new.total_amount,'none','receivable','increase',new.order_date,new.delivery_date,new.order_no,'Auto-posted when order is confirmed',new.created_by);
+    end if;
+    if new.supplier_id is not null and new.supplier_cost > 0
+       and not exists (select 1 from public.fm_entries e where e.entry_type='supplier_bill' and e.reference=new.order_no) then
+      insert into public.fm_entries(label,entry_type,contact_id,amount,cash_direction,balance_type,balance_direction,entry_date,due_date,reference,notes,created_by)
+      values ('Supplier cost · '||new.order_no,'supplier_bill',new.supplier_id,new.supplier_cost,'none','payable','increase',new.order_date,new.delivery_date,new.order_no,'Auto-posted when order is confirmed',new.created_by);
+    end if;
   end if;
   return new;
 end; $$;
 drop trigger if exists fm_order_ledger_insert on public.fm_orders;
-create trigger fm_order_ledger_insert after insert on public.fm_orders
+drop trigger if exists fm_order_ledger_post on public.fm_orders;
+create trigger fm_order_ledger_post after insert or update of status, total_amount, supplier_cost, customer_id, supplier_id on public.fm_orders
 for each row execute function public.fm_post_new_order_to_ledger();
 
 -- Every payment is posted to the same finance ledger, so dashboard and order balances reconcile.
@@ -113,6 +119,7 @@ declare o public.fm_orders%rowtype; cid uuid; k text; lbl text; cash text; bt te
 begin
   select * into o from public.fm_orders where id=new.order_id for update;
   if not found then raise exception 'Order not found'; end if;
+  if o.status not in ('confirmed','production','quality_check','dispatched','delivered') then raise exception 'Record customer or supplier payments only after the order is confirmed'; end if;
   if new.payment_type='customer_receipt' then
     select coalesce(sum(amount),0) into already_paid from public.fm_order_payments
       where order_id=new.order_id and payment_type='customer_receipt' and id<>new.id;
