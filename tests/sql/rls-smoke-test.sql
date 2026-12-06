@@ -9,7 +9,7 @@ ON CONFLICT DO NOTHING;
 SET request.jwt.claims = '{"email":"atharvakale.co@gmail.com"}';
 SET ROLE authenticated;
 
-DO $$$
+DO $$
 DECLARE
   founder_id uuid := '00000000-0000-0000-0000-000000000001';
   customer_id uuid;
@@ -84,7 +84,7 @@ RESET ROLE;
 SET request.jwt.claims = '{"email":"samuel@example.test"}';
 SET ROLE authenticated;
 
-DO $$$
+DO $$
 DECLARE
   n integer;
   order_id uuid;
