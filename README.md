@@ -34,7 +34,7 @@ The app requests a six-digit code and verifies it using Supabase Auth. For numer
 1. In Supabase Authentication → Providers → Email, keep Email provider enabled and set OTP length to 6 (where the setting is available).
 2. In Authentication → Email Templates, make the sign-in template include the numeric token variable `{{ .Token }}`. The email must clearly show the code. A template containing only a magic-link button will not provide the code-entry experience used by this app.
 3. Configure a trusted custom SMTP provider in Authentication → SMTP Settings if the default Supabase mail service rate limit is insufficient. Use a sender address on a domain you control and complete that provider's domain verification. Never put SMTP passwords or provider API secrets in this repository.
-4. Use existing Auth users for the two founder accounts. The frontend uses `shouldCreateUser: false` and will not allow self-registration.
+4. Keep the two founder Auth users pre-created. Founder sign-in does not permit automatic account creation. Employee OTP sign-in may create an Auth user, but the app immediately checks the founder-managed `fm_staff_access` allow-list and signs out any address that has not been authorised. Creating an Auth identity alone does not grant access.
 5. Test once with each founder address. Avoid repeated OTP requests because providers enforce rate limits.
 
 The OTP is sent to the address entered for that sign-in attempt; Atharva receives his code at his account and Siddhi receives hers at her account. It does not send the same login code to both people.
