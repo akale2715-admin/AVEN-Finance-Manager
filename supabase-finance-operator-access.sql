@@ -1,6 +1,8 @@
 -- AVEN Finance Manager: controlled data-entry operator access.
 -- Run after supabase-finance-team-access.sql. Safe to re-run.
 
+create schema if not exists private;
+
 alter table public.fm_staff_access drop constraint if exists fm_staff_access_role_check;
 alter table public.fm_staff_access add constraint fm_staff_access_role_check
   check (role in ('finance_viewer','finance_operator'));
