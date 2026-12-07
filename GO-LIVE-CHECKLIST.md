@@ -4,16 +4,18 @@ Use this checklist before relying on the workspace for live business records.
 
 ## 1. Database activation
 
-The existing Supabase project already contains the original finance tables. Do not rerun `supabase-setup.sql` against the live project.
+A dedicated Supabase project **AVEN Finance Manager** has been created:
+- Project ref: `gqkvtmlvliewiirzyavg`
+- URL: `https://gqkvtmlvliewiirzyavg.supabase.co`
+- Region: Mumbai (ap-south-1)
 
-In the existing project's SQL Editor, run these files in order:
+The separate AVEN Production project was not modified. These migrations have been applied and verified on the new finance project, in order:
 
-1. `supabase-orders-upgrade.sql`
-2. `supabase-finance-team-access.sql`
+1. `supabase-setup.sql`
+2. `supabase-orders-upgrade.sql`
+3. `supabase-finance-team-access.sql`
 
-The migrations add order tracking, order-to-ledger posting, payment limits, and finance-employee read-only access. They have been committed to GitHub but have not been executed against the live Supabase database by the repository maintainer.
-
-The current `supabase-setup.sql` no longer seeds old liabilities. However, if an earlier version of that setup was run on the live project, inspect for legacy opening-balance rows before trusting dashboard totals. The old seed used references beginning with `AVEN-OPENING-2026-12-`. Review them against current balances and later payments; do not delete or reverse them blindly.
+All six finance tables have Row Level Security enabled. Current finance tables contain zero records; no opening balances have been seeded. Do not enter unverified historical balances.
 
 ```sql
 select e.reference, e.label, c.name as contact, e.amount, e.entry_type,
@@ -41,7 +43,7 @@ Confirm both can:
 
 ## 3. Samuel's finance access
 
-A founder must enter Samuel's actual work email in **Team access**. The employee name field defaults to Samuel.
+A founder must enter Samuel's actual work email in **Team access**. The employee name field defaults to Samuel. His access row has not yet been created because his exact email is still required.
 
 Confirm:
 - Supabase Email OTP sign-in is enabled and Auth allows new users, or Samuel's Auth user is pre-created by a founder.
@@ -76,6 +78,12 @@ Verify:
 - Keep CSV exports and source documents as supporting evidence.
 - Live UPI checkout and bank feeds are not connected.
 
-## 6. Hosting
+## 6. Hosting and authentication
 
-GitHub Actions deploys the static site from the repository root using `.github/workflows/static.yml`. Confirm the Pages URL opens and the Supabase Auth Site URL and Redirect URLs match it before sharing the app with Samuel.
+The frontend configuration has been updated to use the dedicated AVEN Finance Manager project and its publishable key. GitHub Actions deploys the static site from the repository root using `.github/workflows/static.yml`.
+
+Confirm the Pages URL opens and set Supabase Authentication → URL Configuration:
+- Site URL: `https://akale2715-admin.github.io/AVEN-Finance-Manager/`
+- Redirect URL: `https://akale2715-admin.github.io/AVEN-Finance-Manager/**`
+
+Create/pre-authorise Auth users for both founder addresses before testing sign-in. Email OTP must be enabled and the email template must display the six-digit `{{ .Token }}` code. Add Samuel's exact email through Team access only after founders can sign in.
