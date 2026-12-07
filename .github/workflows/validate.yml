@@ -37,10 +37,10 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const start = html.lastIndexOf('<script>');
+          const start = html.lastIndexOf('<script type="module">');
           const end = html.indexOf('</script>', start);
           if (start < 0 || end < 0) throw new Error('Inline application script not found');
-          new Function(html.slice(start + '<script>'.length, end));
+          new Function(html.slice(start + html.slice(start).indexOf('>') + 1, end));
           console.log('Embedded application JavaScript compiled successfully.');
           NODE
 
