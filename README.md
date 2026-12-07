@@ -41,10 +41,12 @@ The OTP is sent to the address entered for that sign-in attempt; Atharva receive
 
 ## Database
 
-The existing Supabase project is `aven-repayment-manager`:
-- Project URL: `https://ifgmyqakaxjlqjdorrrs.supabase.co`
+The dedicated Supabase project is **AVEN Finance Manager**:
+- Project reference: `gqkvtmlvliewiirzyavg`
+- Project URL: `https://gqkvtmlvliewiirzyavg.supabase.co`
+- Region: Mumbai (ap-south-1)
 
-The existing tables are `fm_contacts` and `fm_entries`. The SQL file `supabase-setup.sql` documents the original schema and founder-only RLS policies. The current file does not seed opening balances. Do not rerun schema setup against an existing database. Do not create a new Supabase project or delete existing data.
+The separate **AVEN Production** project remains untouched and continues to hold website/enquiry data. The Finance Manager database is separate. Its three schema migrations have been applied: core finance ledger, order management, and finance-team read-only access. All finance tables currently start empty; no opening balances or business records have been seeded.
 
 ## Security
 
@@ -61,13 +63,13 @@ This is a practical shared finance ledger, not audited accounting software or a 
 ## Order management upgrade (added 6 Dec 2026)
 
 The order module requires `supabase-orders-upgrade.sql`; the employee read-only role requires `supabase-finance-team-access.sql`.
-In the existing Supabase SQL Editor, run the order migration first and the finance-team migration second. Do not run the original setup file again against an existing project. The migrations create:
+These migrations have already been applied to the new AVEN Finance Manager project in this order: core setup, order upgrade, finance-team access. Do not rerun them unnecessarily. They create:
 - Orders and line items
 - Customer receipts, supplier payments and order expenses
 - Founder write policies and finance-employee read-only policies
 - Automatic posting of order invoices, supplier bills and payments into the existing `fm_entries` ledger
 
-Do not rerun `supabase-setup.sql` against an existing database. It contains legacy opening-balance seed rows. The migrations do not seed or overwrite existing financial records. Add Samuel through the founder-only Team access screen using his actual work email; the app's name field defaults to Samuel.
+The current `supabase-setup.sql` does not seed opening balances. The new database is empty. Add Samuel through the founder-only Team access screen using his actual work email; the app's name field defaults to Samuel. Samuel is not yet authorised because his exact email has not been supplied.
 
 ## Go-live validation
 
