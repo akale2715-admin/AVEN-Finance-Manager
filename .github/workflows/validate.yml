@@ -54,9 +54,15 @@ jobs:
           CREATE OR REPLACE FUNCTION auth.jwt()
           RETURNS jsonb
           LANGUAGE sql STABLE
-          AS $$
+          AS $
             SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), ''), '{}')::jsonb;
-          $$;
+          $;
+          CREATE OR REPLACE FUNCTION auth.uid()
+          RETURNS uuid
+          LANGUAGE sql STABLE
+          AS $
+            SELECT NULLIF(auth.jwt()->>'sub','')::uuid;
+          $;
           DO $$
           BEGIN
             IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
