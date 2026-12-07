@@ -3,7 +3,8 @@
 
 INSERT INTO auth.users(id) VALUES
   ('00000000-0000-0000-0000-000000000001'),
-  ('00000000-0000-0000-0000-000000000002')
+  ('00000000-0000-0000-0000-000000000002'),
+  ('00000000-0000-0000-0000-000000000003')
 ON CONFLICT DO NOTHING;
 
 SET request.jwt.claims = '{"email":"atharvakale.co@gmail.com"}';
@@ -27,6 +28,9 @@ BEGIN
 
   INSERT INTO public.fm_staff_access(email,staff_name,role,active,added_by)
   VALUES ('samuel@example.test','Samuel','finance_viewer',true,founder_id);
+
+  INSERT INTO public.fm_staff_access(email,staff_name,role,active,added_by)
+  VALUES ('samuel-operator@example.test','Samuel Operator','finance_operator',true,founder_id);
 
   INSERT INTO public.fm_orders(
     order_no,customer_id,supplier_id,order_date,status,total_amount,supplier_cost,created_by
@@ -133,6 +137,47 @@ END $$;
 
 RESET ROLE;
 
+-- Verify an authorised finance operator can add records but cannot alter existing data or manage staff.
+SET request.jwt.claims = '{"email":"samuel-operator@example.test","sub":"00000000-0000-0000-0000-000000000003"}';
+SET ROLE authenticated;
+
+DO $op$
+DECLARE
+  operator_id uuid := '00000000-0000-0000-0000-000000000003';
+  customer_id uuid;
+  supplier_id uuid;
+  order_id uuid;
+  n integer;
+BEGIN
+  INSERT INTO public.fm_contacts(name,kind) VALUES ('CI Operator Customer','Company / Client') RETURNING id INTO customer_id;
+  INSERT INTO public.fm_contacts(name,kind) VALUES ('CI Operator Supplier','Supplier') RETURNING id INTO supplier_id;
+  INSERT INTO public.fm_entries(label,entry_type,amount,cash_direction,balance_type,balance_direction,created_by)
+    VALUES ('CI Operator Income','income',50,'in','none','none',operator_id);
+  INSERT INTO public.fm_orders(order_no,customer_id,supplier_id,status,total_amount,supplier_cost,created_by)
+    VALUES ('CI-OPERATOR-001',customer_id,supplier_id,'enquiry',100,40,operator_id) RETURNING id INTO order_id;
+  INSERT INTO public.fm_order_items(order_id,description,quantity,unit_price,unit_cost)
+    VALUES(order_id,'CI Operator T-shirt',1,100,40);
+  INSERT INTO public.fm_order_payments(order_id,payment_type,amount,payment_date,method,created_by)
+    VALUES(order_id,'customer_receipt',20,current_date,'UPI',operator_id);
+  UPDATE public.fm_contacts SET name='CI Operator Customer Edited' WHERE id=customer_id;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'Finance operator unexpectedly updated a contact'; END IF;
+  UPDATE public.fm_entries SET label='CI Operator Income Edited' WHERE label='CI Operator Income';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'Finance operator unexpectedly edited a ledger entry'; END IF;
+  UPDATE public.fm_orders SET status='delivered' WHERE id=order_id;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'Finance operator unexpectedly updated an order'; END IF;
+  BEGIN
+    INSERT INTO public.fm_staff_access(email,staff_name,role,active) VALUES('unauthorised@example.test','Unauthorised','finance_viewer',true);
+    RAISE EXCEPTION 'Finance operator unexpectedly managed staff access';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'Finance operator unexpectedly managed staff access' THEN RAISE; END IF;
+    IF SQLSTATE <> '42501' THEN RAISE; END IF;
+  END;
+END $op$;
+
+RESET ROLE;
 -- Verify Siddhi also receives full founder write access.
 SET request.jwt.claims = '{"email":"siddhitijare77@gmail.com"}';
 SET ROLE authenticated;
