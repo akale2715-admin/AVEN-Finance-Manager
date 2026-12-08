@@ -36,12 +36,16 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs');
+          const { spawnSync } = require('node:child_process');
           const html = fs.readFileSync('index.html', 'utf8');
           const start = html.lastIndexOf('<script type="module">');
           const end = html.indexOf('</script>', start);
-          if (start < 0 || end < 0) throw new Error('Inline application script not found');
-          new Function(html.slice(start + html.slice(start).indexOf('>') + 1, end));
-          console.log('Embedded application JavaScript compiled successfully.');
+          if (start < 0 || end < 0) throw new Error('Inline application module not found');
+          const source = html.slice(start + '<script type="module">'.length, end);
+          // Parse as an ES module; Function parsing rejects valid static imports.
+          const checked = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: source, encoding: 'utf8' });
+          if (checked.status !== 0) throw new Error(checked.stderr || 'Module syntax check failed');
+          console.log('Embedded application JavaScript module parsed successfully.');
           NODE
 
       - name: Prepare Supabase-compatible test auth schema
