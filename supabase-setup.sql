@@ -31,7 +31,7 @@ alter table public.fm_contacts enable row level security;
 alter table public.fm_entries enable row level security;
 drop policy if exists "AVEN founders manage contacts" on public.fm_contacts;
 create policy "AVEN founders manage contacts" on public.fm_contacts for all to authenticated
-using (lower(coalesce(auth.jwt()->>'email','')) in ('atharvakale.co@gmail.com','siddhitijare77@gmail.com'))
+using (lower(coalesce(auth.jwt()->>'email','')) = 'atharvakale.co@gmail.com')
 with check (lower(coalesce(auth.jwt()->>'email','')) in ('atharvakale.co@gmail.com','siddhitijare77@gmail.com'));
 drop policy if exists "AVEN founders manage entries" on public.fm_entries;
 create policy "AVEN founders manage entries" on public.fm_entries for all to authenticated
