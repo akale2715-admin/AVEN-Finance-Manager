@@ -27,7 +27,7 @@ BEGIN
   RETURNING id INTO supplier_id;
 
   INSERT INTO public.fm_staff_access(email,staff_name,role,active,added_by)
-  VALUES ('samuel@example.test','Samuel','finance_viewer',true,founder_id);
+  VALUES ('samuel@example.test','Samuel','finance_cfo',true,founder_id);
 
   INSERT INTO public.fm_staff_access(email,staff_name,role,active,added_by)
   VALUES ('samuel-operator@example.test','Samuel Operator','finance_operator',true,founder_id);
@@ -133,7 +133,7 @@ BEGIN
   UPDATE public.fm_orders SET status='delivered' WHERE id=order_id;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'CFO must be able to update orders'; END IF;
-  UPDATE public.fm_order_items SET unit_price=101 WHERE order_id=order_id;
+  UPDATE public.fm_order_items SET unit_price=101 WHERE order_id=(SELECT id FROM public.fm_orders WHERE order_no='CI-AVEN-001');
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'CFO must be able to update order items'; END IF;
   UPDATE public.fm_order_payments SET notes='CFO edit verified' WHERE order_id=order_id;
