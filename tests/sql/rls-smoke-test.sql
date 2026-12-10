@@ -188,11 +188,13 @@ RESET ROLE;
 SET request.jwt.claims = '{"email":"siddhitijare77@gmail.com"}';
 SET ROLE authenticated;
 DO $former$
-DECLARE n integer;
 BEGIN
-  INSERT INTO public.fm_contacts(name,kind) VALUES('CI Former Founder Write','Person');
-  GET DIAGNOSTICS n = ROW_COUNT;
-  IF n <> 0 THEN RAISE EXCEPTION 'Former co-founder unexpectedly retains write access'; END IF;
+  BEGIN
+    INSERT INTO public.fm_contacts(name,kind) VALUES('CI Former Founder Write','Person');
+    RAISE EXCEPTION 'Former co-founder unexpectedly retains write access';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
 END $former$;
 
 RESET ROLE;
