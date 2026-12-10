@@ -75,6 +75,11 @@ jobs:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d aven_test -v ON_ERROR_STOP=1 -f supabase-setup.sql
 
+      - name: Apply TDS and forecast ledger upgrade
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d aven_test -v ON_ERROR_STOP=1 -f supabase-finance-forecast-tds-upgrade.sql
+
       - name: Apply order-management migration
         env:
           PGPASSWORD: postgres
