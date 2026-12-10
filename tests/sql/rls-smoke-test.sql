@@ -85,7 +85,7 @@ END $$;
 
 RESET ROLE;
 
-SET request.jwt.claims = '{"email":"samuel@example.test"}';
+SET request.jwt.claims = '{"email":"samuel@example.test","sub":"00000000-0000-0000-0000-000000000002"}';
 SET ROLE authenticated;
 
 DO $$
@@ -112,27 +112,33 @@ BEGIN
   SELECT count(*) INTO n FROM public.fm_order_payments p JOIN public.fm_orders o ON o.id=p.order_id WHERE o.order_no='CI-AVEN-001';
   IF n <> 2 THEN RAISE EXCEPTION 'Samuel must be able to read order payment history'; END IF;
 
-  BEGIN
-    INSERT INTO public.fm_contacts(name,kind) VALUES('CI Employee Write Attempt','Person');
-    RAISE EXCEPTION 'Employee contact write was unexpectedly accepted';
-  EXCEPTION WHEN OTHERS THEN
-    IF SQLERRM = 'Employee contact write was unexpectedly accepted' THEN RAISE; END IF;
-    IF SQLSTATE <> '42501' THEN RAISE; END IF;
-  END;
+  INSERT INTO public.fm_contacts(name,kind) VALUES('CI CFO Contact','Person');
+  UPDATE public.fm_contacts SET name='CI CFO Contact Edited' WHERE name='CI CFO Contact';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'CFO must be able to edit contacts'; END IF;
+  DELETE FROM public.fm_contacts WHERE name='CI CFO Contact Edited';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'CFO must be able to delete contacts'; END IF;
 
-  BEGIN
-    INSERT INTO public.fm_entries(label,entry_type,amount,cash_direction,balance_type,balance_direction)
-    VALUES('CI Employee Write Attempt','income',1,'in','none','none');
-    RAISE EXCEPTION 'Employee ledger write was unexpectedly accepted';
-  EXCEPTION WHEN OTHERS THEN
-    IF SQLERRM = 'Employee ledger write was unexpectedly accepted' THEN RAISE; END IF;
-    IF SQLSTATE <> '42501' THEN RAISE; END IF;
-  END;
+  INSERT INTO public.fm_entries(label,entry_type,amount,cash_direction,balance_type,balance_direction,created_by)
+    VALUES('CI CFO Entry','income',5,'in','none','none','00000000-0000-0000-0000-000000000002');
+  UPDATE public.fm_entries SET amount=6 WHERE label='CI CFO Entry';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'CFO must be able to edit ledger entries'; END IF;
+  DELETE FROM public.fm_entries WHERE label='CI CFO Entry';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'CFO must be able to delete ledger entries'; END IF;
 
   SELECT id INTO order_id FROM public.fm_orders WHERE order_no='CI-AVEN-001';
   UPDATE public.fm_orders SET status='delivered' WHERE id=order_id;
   GET DIAGNOSTICS n = ROW_COUNT;
-  IF n <> 0 THEN RAISE EXCEPTION 'Employee order update was unexpectedly accepted'; END IF;
+  IF n <> 1 THEN RAISE EXCEPTION 'CFO must be able to update orders'; END IF;
+  UPDATE public.fm_order_items SET unit_price=101 WHERE order_id=order_id;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'CFO must be able to update order items'; END IF;
+  UPDATE public.fm_order_payments SET notes='CFO edit verified' WHERE order_id=order_id;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 2 THEN RAISE EXCEPTION 'CFO must be able to update order payments'; END IF;
 END $$;
 
 RESET ROLE;
@@ -178,10 +184,16 @@ BEGIN
 END $op$;
 
 RESET ROLE;
--- Verify Siddhi also receives full founder write access.
+-- Former co-founder access is no longer active.
 SET request.jwt.claims = '{"email":"siddhitijare77@gmail.com"}';
 SET ROLE authenticated;
-INSERT INTO public.fm_contacts(name,kind) VALUES('CI Siddhi Founder Write','Person');
+DO $former$
+DECLARE n integer;
+BEGIN
+  INSERT INTO public.fm_contacts(name,kind) VALUES('CI Former Founder Write','Person');
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'Former co-founder unexpectedly retains write access'; END IF;
+END $former$;
 
 RESET ROLE;
 
