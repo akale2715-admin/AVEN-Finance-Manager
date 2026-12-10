@@ -4,7 +4,7 @@
 create table if not exists public.fm_staff_access (
   email text primary key,
   staff_name text not null default 'Finance employee',
-  role text not null default 'finance_viewer' check (role in ('finance_viewer')),
+  role text not null default 'finance_viewer' check (role in ('finance_viewer','finance_operator','finance_cfo')),
   active boolean not null default true,
   added_by uuid references auth.users(id),
   created_at timestamptz not null default now(),
@@ -15,7 +15,7 @@ alter table public.fm_staff_access enable row level security;
 
 create or replace function public.fm_is_aven_founder()
 returns boolean language sql stable security definer set search_path=public as $$
- select lower(coalesce(auth.jwt()->>'email','')) in ('atharvakale.co@gmail.com','siddhitijare77@gmail.com');
+ select lower(coalesce(auth.jwt()->>'email','')) = 'atharvakale.co@gmail.com';
 $$;
 
 create or replace function public.fm_is_active_finance_staff()
@@ -23,7 +23,7 @@ returns boolean language sql stable security definer set search_path=public as $
  select exists (
    select 1 from public.fm_staff_access s
    where lower(s.email)=lower(coalesce(auth.jwt()->>'email',''))
-     and s.active=true and s.role='finance_viewer'
+     and s.active=true and s.role in ('finance_viewer','finance_operator','finance_cfo')
  );
 $$;
 
@@ -38,7 +38,7 @@ create policy "Staff can view own access record" on public.fm_staff_access
 for select to authenticated
 using (lower(email)=lower(coalesce(auth.jwt()->>'email','')));
 
--- Employees can read financial and operational information, but receive no write policies.
+-- Finance staff can read financial and operational information; write access is granted by role-specific policies.
 drop policy if exists "Finance team read contacts" on public.fm_contacts;
 create policy "Finance team read contacts" on public.fm_contacts
 for select to authenticated
@@ -65,7 +65,7 @@ for select to authenticated
 using (public.fm_is_aven_founder() or public.fm_is_active_finance_staff());
 
 -- Table grants let authenticated users reach these tables; RLS remains the permission boundary.
--- Employees receive SELECT policies only, while founders retain their existing ALL policies.
+-- Role-specific write policies are added by the finance-operator / CFO migration.
 grant select, insert, update, delete on
   public.fm_staff_access,
   public.fm_contacts,
