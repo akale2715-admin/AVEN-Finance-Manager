@@ -91,7 +91,7 @@ SET ROLE authenticated;
 DO $$
 DECLARE
   n integer;
-  order_id uuid;
+  target_order_id uuid;
 BEGIN
   SELECT count(*) INTO n FROM public.fm_staff_access
     WHERE email='samuel@example.test' AND staff_name='Samuel' AND active=true;
@@ -129,14 +129,14 @@ BEGIN
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'CFO must be able to delete ledger entries'; END IF;
 
-  SELECT id INTO order_id FROM public.fm_orders WHERE order_no='CI-AVEN-001';
-  UPDATE public.fm_orders SET status='delivered' WHERE id=order_id;
+  SELECT id INTO target_order_id FROM public.fm_orders WHERE order_no='CI-AVEN-001';
+  UPDATE public.fm_orders SET status='delivered' WHERE id=target_order_id;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'CFO must be able to update orders'; END IF;
   UPDATE public.fm_order_items SET unit_price=101 WHERE order_id=(SELECT id FROM public.fm_orders WHERE order_no='CI-AVEN-001');
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'CFO must be able to update order items'; END IF;
-  UPDATE public.fm_order_payments SET notes='CFO edit verified' WHERE order_id=order_id;
+  UPDATE public.fm_order_payments SET notes='CFO edit verified' WHERE fm_order_payments.order_id=target_order_id;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 2 THEN RAISE EXCEPTION 'CFO must be able to update order payments'; END IF;
 END $$;
@@ -160,7 +160,7 @@ BEGIN
   INSERT INTO public.fm_entries(label,entry_type,amount,cash_direction,balance_type,balance_direction,created_by)
     VALUES ('CI Operator Income','income',50,'in','none','none',operator_id);
   INSERT INTO public.fm_orders(order_no,customer_id,supplier_id,status,total_amount,supplier_cost,created_by)
-    VALUES ('CI-OPERATOR-001',customer_id,supplier_id,'enquiry',100,40,operator_id) RETURNING id INTO order_id;
+    VALUES ('CI-OPERATOR-001',customer_id,supplier_id,'confirmed',100,40,operator_id) RETURNING id INTO order_id;
   INSERT INTO public.fm_order_items(order_id,description,quantity,unit_price,unit_cost)
     VALUES(order_id,'CI Operator T-shirt',1,100,40);
   INSERT INTO public.fm_order_payments(order_id,payment_type,amount,payment_date,method,created_by)
