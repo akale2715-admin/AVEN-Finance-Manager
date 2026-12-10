@@ -139,6 +139,14 @@ BEGIN
   UPDATE public.fm_order_payments SET notes='CFO edit verified' WHERE fm_order_payments.order_id=target_order_id;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 2 THEN RAISE EXCEPTION 'CFO must be able to update order payments'; END IF;
+
+  BEGIN
+    INSERT INTO public.fm_staff_access(email,staff_name,role,active)
+    VALUES('cfo-added-user@example.test','CFO Added User','finance_viewer',true);
+    RAISE EXCEPTION 'CFO unexpectedly managed staff access';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
 END $$;
 
 RESET ROLE;
