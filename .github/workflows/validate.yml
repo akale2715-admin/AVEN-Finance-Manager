@@ -90,6 +90,11 @@ jobs:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d aven_test -v ON_ERROR_STOP=1 -f supabase-finance-operator-access.sql
 
+      - name: Apply current sole-owner access migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d aven_test -v ON_ERROR_STOP=1 -f supabase-aven-owner-access.sql
+
       - name: Grant Supabase-like table privileges to the test role
         env:
           PGPASSWORD: postgres
