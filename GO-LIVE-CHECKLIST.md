@@ -1,4 +1,4 @@
-# AVEN Finance Manager — Go-live checklist
+# AVEN Finance OS — Go-live checklist
 
 Use this checklist before relying on the workspace for live business records.
 
@@ -27,12 +27,9 @@ order by e.reference;
 ```
 
 
-## 2. Founder access
+## 2. Owner access
 
-Sign in separately with each founder account:
-
-- Atharva — `atharvakale.co@gmail.com`
-- Siddhi — `siddhitijare77@gmail.com`
+Atharva (`atharvakale.co@gmail.com`) is the sole current owner and only account with team-access administration. Siddhi is no longer an AVEN finance user and must not be re-added.
 
 Confirm both can:
 - View the finance overview, transactions, contacts, orders and team access.
@@ -43,14 +40,14 @@ Confirm both can:
 
 ## 3. Samuel's finance access
 
-A founder must enter Samuel's actual work email in **Team access**. The employee name field defaults to Samuel. His access row has not yet been created because his exact email is still required.
+Samuel (`samuelvartti551@gmail.com`) is the finance lead / CFO. His active finance-CFO row is already present. He can manage finance records and orders, but cannot manage staff access or owner/security settings.
 
 Confirm:
 - Supabase Email OTP sign-in is enabled and Auth allows new users, or Samuel's Auth user is pre-created by a founder.
 - Samuel can receive and verify the email OTP.
-- His role label reads **Samuel · Read only**.
+- His role label reads **Samuel · CFO**.
 - He can view financial overview, transactions, contacts, orders and order payment history.
-- He cannot add contacts, add transactions, create orders, record payments, change order status, grant access or revoke access.
+- He can add, edit and delete finance records, create and update orders, and record payments. He cannot grant/revoke access or change owner/security settings.
 - Attempts to write directly through the database API are rejected by Row Level Security.
 - A founder can revoke his access and Samuel loses access after his session refreshes or signs in again.
 
@@ -80,10 +77,19 @@ Verify:
 
 ## 6. Hosting and authentication
 
-The frontend configuration has been updated to use the dedicated AVEN Finance Manager project and its publishable key. GitHub Actions deploys the static site from the repository root using `.github/workflows/static.yml`.
+The frontend uses the dedicated AVEN finance Supabase project and its publishable key. GitHub Actions deploys the static site from the repository root using `.github/workflows/static.yml`. The production hostname is `finance.avenbase.in`.
 
 Confirm the Pages URL opens and set Supabase Authentication → URL Configuration:
-- Site URL: `https://akale2715-admin.github.io/AVEN-Finance-Manager/`
-- Redirect URL: `https://akale2715-admin.github.io/AVEN-Finance-Manager/**`
+- Site URL: `https://finance.avenbase.in`
+- Redirect URL: `https://finance.avenbase.in/**`
 
 Create/pre-authorise Auth users for both founder addresses before testing sign-in. Email OTP must be enabled and the email template must display the six-digit `{{ .Token }}` code. Add Samuel's exact email through Team access only after founders can sign in.
+
+
+## 7. Custom domain activation
+
+- GitHub Pages must have the custom domain set to `finance.avenbase.in` in repository Settings → Pages.
+- At the DNS provider for `avenbase.in`, create a CNAME record: host/name `finance`, target `akale2715-admin.github.io`.
+- Wait for DNS propagation, then enable GitHub Pages HTTPS after the domain verifies.
+- In Supabase Authentication → URL Configuration, set Site URL to `https://finance.avenbase.in` and add `https://finance.avenbase.in/**` to Redirect URLs. Keep the GitHub Pages URL as a temporary redirect while cutover is being tested.
+- Do not announce the custom address as live until DNS, Pages domain verification, HTTPS and OTP sign-in have all been tested.
