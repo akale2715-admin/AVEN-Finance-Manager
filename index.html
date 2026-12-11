@@ -181,6 +181,89 @@ button,input,select,textarea{font:inherit}
 @media(max-width:620px){.wrap{padding:14px 12px 36px}.top{margin-bottom:14px}.top .actions{flex-direction:row;align-items:center}.hero{padding:20px 17px;border-radius:11px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}.stat:nth-child(3){border-left:0;padding-left:0}.grid{grid-template-columns:1fr}.panel{padding:15px;border-radius:10px}.nav{margin-left:-12px;margin-right:-12px;padding:10px 12px}.nav button{padding:9px 11px;font-size:10px}.table{min-width:620px}.auth{margin:7vh 13px;padding:24px}.big{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
+
+/* AVEN FINANCE OS — premium editorial finance workspace */
+:root{
+ color-scheme:light;
+ --bg:#f4f5f3;--panel:#fff;--panel2:#f8f9f7;--line:#e5e8e3;
+ --text:#17221f;--muted:#77827c;--gold:#b69a69;--green:#247653;
+ --red:#b94e4e;--radius:15px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:#f4f5f3;color:var(--text);font:14px/1.55 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;letter-spacing:-.012em}
+button,input,select,textarea{font:inherit}
+.wrap{width:min(1680px,100%);max-width:none;margin:0 auto;padding:25px 34px 56px;display:grid;grid-template-columns:238px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:30px;align-items:start}
+.top{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-between;padding:0 0 19px;margin:0 0 23px;border-bottom:1px solid #e0e5df}
+.brand{font-size:17px;font-weight:850;letter-spacing:.32em;color:#172a25}
+.top .muted{font-size:9px;letter-spacing:.18em;font-weight:750;color:#89938d;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #dfe5df;background:#fff;color:#43534b;border-radius:999px;padding:8px 12px;font-size:10px;font-weight:750}
+.hero{grid-column:2;grid-row:2;position:relative;overflow:hidden;background:#172b26;color:#fff;border:1px solid #203b33;border-radius:19px;padding:28px 31px;box-shadow:0 12px 30px #1d30250c;min-height:224px}
+.hero:before{content:"";position:absolute;right:-90px;top:-180px;width:390px;height:390px;border:1px solid #c8b58a35;border-radius:50%;box-shadow:0 0 0 35px #c8b58a0b,0 0 0 72px #c8b58a08,0 0 0 110px #c8b58a05;pointer-events:none}
+.hero:after{content:"";position:absolute;right:10%;bottom:-150px;width:260px;height:260px;background:#c6ad7a12;filter:blur(40px);border-radius:50%;pointer-events:none}
+.eyebrow{position:relative;z-index:1;color:#cdb98f;font-size:9px;letter-spacing:.2em;font-weight:800;text-transform:uppercase}
+.big{position:relative;z-index:1;font-size:clamp(36px,4vw,53px);font-weight:650;letter-spacing:-.06em;line-height:1.12;margin:11px 0 6px;font-variant-numeric:tabular-nums}
+.hero>.muted{position:relative;z-index:1;color:#b8c5be;font-size:11px}
+.stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:25px;border-top:1px solid #ffffff20;padding-top:15px}
+.stat{min-width:0;background:transparent;border:0;border-left:1px solid #ffffff20;border-radius:0;padding:3px 17px}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;color:#fff;font-size:19px;font-weight:650;letter-spacing:-.035em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stat span{display:block;color:#b8c5be;font-size:8px;letter-spacing:.13em;font-weight:750;margin-top:5px}
+.nav{grid-column:1;grid-row:2/4;position:sticky;top:22px;display:flex;flex-direction:column;align-items:stretch;gap:5px;overflow:visible;margin:0;padding:13px 0 0;border:0;background:transparent}
+.nav:before{content:"WORKSPACE";font-size:9px;letter-spacing:.18em;font-weight:850;color:#9aa49e;padding:0 13px 12px}
+.nav button{width:100%;text-align:left;display:flex;align-items:center;gap:11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#65736b;padding:11px 13px;font-size:11px;font-weight:700;box-shadow:none;transition:background .18s,border-color .18s,color .18s}
+.nav button:before{content:"";display:block;width:6px;height:6px;border:1.5px solid #9aa69e;border-radius:2px;transform:rotate(45deg)}
+.nav button:hover{transform:none;background:#e9ede8;border-color:#e1e7df;color:#20352c}
+.nav button.active{background:#e8eee8;border-color:#dce5dc;color:#1e4938;box-shadow:inset 3px 0 #b69a69}
+.nav button.active:before{background:#b69a69;border-color:#b69a69}
+#tab-overview,#tab-entries,#tab-contacts,#tab-orders,#tab-add,#tab-team{grid-column:2;grid-row:3;min-width:0;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.panel{min-width:0;background:#fff;border:1px solid #e4e8e2;border-radius:var(--radius);padding:21px;box-shadow:0 3px 14px #20352c06}
+.panel h2{font-size:12px;font-weight:800;letter-spacing:.015em;color:#25352e;margin:0 0 15px}
+.section{margin:15px 0 11px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.label{display:block;color:#7b8780;font-size:9px;letter-spacing:.13em;font-weight:800;margin:11px 0 5px}
+.field{width:100%;min-width:0;background:#fbfcfa;border:1px solid #dfe5de;border-radius:8px;color:#1c2a24;padding:11px 12px;margin:5px 0 9px;font:inherit;outline:none;transition:border-color .18s,box-shadow .18s}
+.field:focus{border-color:#8a9e8e;box-shadow:0 0 0 3px #4b765c12;background:#fff}
+.field::placeholder{color:#a1aaa3}
+.field:disabled{opacity:.55;cursor:not-allowed}
+textarea.field{resize:vertical;min-height:88px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #dce3dc;background:#fff;color:#34463c;border-radius:8px;padding:10px 14px;font-size:10px;font-weight:800;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.btn:hover{transform:translateY(-1px);background:#f7f9f6;border-color:#aebcaf}
+.btn.primary{background:#1e3b30;border-color:#1e3b30;color:#fff;box-shadow:0 4px 10px #1e3b3015}
+.btn.primary:hover{background:#294d3e;border-color:#294d3e}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.table{width:100%;border-collapse:separate;border-spacing:0;font-size:11px}
+.table th,.table td{text-align:left;padding:12px 11px;border-bottom:1px solid #edf0ec;vertical-align:middle}
+.table th{background:#f7f8f6;color:#7c8880;font-size:8px;letter-spacing:.13em;font-weight:850;position:static}
+.table th:first-child{border-radius:7px 0 0 7px}.table th:last-child{border-radius:0 7px 7px 0}
+.table td{color:#34433b}
+.table tr:hover td{background:#fafbf9}
+.amount{color:#9a7945;font-weight:800;font-variant-numeric:tabular-nums}
+.positive{color:#247653!important}.negative{color:#b94e4e!important}
+.tag{display:inline-flex;background:#f0f3ef;color:#58675e;border-radius:5px;padding:4px 8px;font-size:8px;font-weight:800;letter-spacing:.03em}
+.notice{padding:12px 14px;background:#f7f8f6;border:1px solid #e8ece6;border-radius:9px;color:#78837c;font-size:10px;line-height:1.65;margin-top:13px}
+.muted{color:var(--muted)}
+#breakdown p,#tab-overview p{font-size:11px;color:#66736b}
+#breakdown b{color:#283a31}
+#profitEstimate{font-variant-numeric:tabular-nums}
+#cashPosition,#receivablePosition,#payablePosition{font-variant-numeric:tabular-nums;font-weight:750}
+#breakdown,#contactBalances,#recent,#allentries,#contactlist,#orderList,#orderPaymentHistory,#staffList{overflow-x:auto}
+#tab-overview .grid:first-child .panel{min-height:180px}
+#tab-overview .grid:first-child .panel:last-child{display:flex;flex-direction:column;justify-content:center}
+#tab-overview .grid:first-child .panel:last-child .notice{margin-top:auto}
+.auth{width:min(450px,calc(100% - 28px));margin:9vh auto;padding:34px;background:#fff;border:1px solid #e1e7df;border-radius:18px;box-shadow:0 22px 70px #20352c12}
+.auth .brand{color:#1e3b30;font-size:17px}
+.auth h1{font-size:30px;letter-spacing:-.055em;color:#1d2b24;margin:19px 0 5px}
+.auth .muted{font-size:11px;color:#7d8981;margin-bottom:25px}
+.auth .notice{margin-top:18px}
+.footer{grid-column:2;grid-row:4;text-align:left;color:#9aa39d;font-size:9px;letter-spacing:.04em;margin-top:26px}
+.hidden{display:none!important}
+@media(min-width:1500px){.wrap{padding-left:48px;padding-right:48px;column-gap:38px;grid-template-columns:255px minmax(0,1fr)}.panel{padding:24px}.hero{padding:32px 36px}}
+@media(max-width:900px){.wrap{display:flex;flex-direction:column;padding:20px 18px 42px;gap:0}.top{width:100%;margin-bottom:17px}.hero{width:100%;order:1}.nav{width:100%;order:2;position:relative;top:auto;flex-direction:row;overflow-x:auto;gap:5px;padding:12px 0;margin:0 0 5px;border-bottom:1px solid #e1e6df}.nav:before{display:none}.nav button{width:auto;flex:0 0 auto;text-align:center;padding:9px 12px;font-size:10px}.nav button:before{display:none}.nav button.active{box-shadow:inset 0 -2px #b69a69}#tab-overview,#tab-entries,#tab-contacts,#tab-orders,#tab-add,#tab-team{width:100%;order:3;margin-top:12px}.footer{width:100%;order:4}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){.wrap{padding:13px 12px 34px}.top{align-items:center;padding-bottom:14px}.brand{font-size:15px}.top .actions{gap:6px}.pill{font-size:9px;padding:7px 9px}.hero{padding:20px 17px;border-radius:14px;min-height:0}.big{font-size:39px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:13px;margin-top:19px;padding-top:13px}.stat{padding:2px 10px}.stat:nth-child(3){border-left:0;padding-left:0}.stat b{font-size:17px}.stat span{font-size:7px}.nav{margin-left:-12px;margin-right:-12px;width:calc(100% + 24px);padding:10px 12px}.nav button{font-size:9px;padding:9px 10px}.grid{grid-template-columns:1fr;gap:11px}.panel{padding:16px;border-radius:11px}.table{min-width:610px}.auth{margin:7vh auto;padding:25px 22px}.auth h1{font-size:27px}.footer{font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
 </style></head><body>
 <div id="auth" class="auth"><div class="brand">AVEN</div><h1>Finance OS</h1><p class="muted">Secure workspace · role-based access.</p><label class="label" for="email">WORK EMAIL</label><input id="email" class="field" type="email" autocomplete="email" placeholder="Enter your approved email address"><button id="sendOtp" class="btn primary" style="width:100%">Send 6-digit OTP</button><div id="otpArea" class="hidden"><label class="label" for="otp">6-DIGIT EMAIL OTP</label><input id="otp" class="field" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter the code from your email"><button id="verifyOtp" class="btn primary" style="width:100%">Verify OTP & sign in</button><button id="changeEmail" class="btn" style="width:100%;margin-top:8px">Change email</button></div><div id="authmsg" class="notice">Founders have full access. Finance employees must be authorised by a founder. Their access depends on their assigned role. Sign-in uses a one-time email code.</div></div>
 <main id="app" class="wrap hidden"><header class="top"><div><div class="brand">AVEN</div><div class="muted">FINANCE OS · FINANCE WORKSPACE</div></div><div class="actions"><span id="role" class="pill"></span><button id="logout" class="btn">Log out</button></div></header>
